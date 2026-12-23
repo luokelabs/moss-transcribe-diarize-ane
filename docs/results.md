@@ -61,7 +61,25 @@ The averages are close because the hot phone slows the GPU down: it then uses le
 - One run each, ANE first; the GPU started after a 3 minute pause on a phone that was still slightly warm, which counts against it.
 - The windows differ (75 s and 120 s), so this compares the two versions as they are, not the two processors at equal work.
 - The slowest ANE update (15.2 s) was at the cut of a window: the draft no longer matched and nearly all of the window was written again, one token per
-  call (394 calls). The long GPU updates at its cuts have the same cause. Not solved.
+  call (394 calls). The long GPU updates at its cuts have the same cause. Changed since, see the next section.
+
+## Window cuts: before and after the fix (Mac, GPU, 2026-12-23)
+
+The same 611 s, window 75 s, one update per second of audio, one run each.
+
+| | Before | After |
+|---|---|---|
+| Slowest update | 69.6 s (MOSS repeated itself, 1478 calls) | **3.0 s** |
+| Update p50 / p90 | 755 / 1703 ms | **640 / 1431 ms** |
+| Decoder calls in all | 17210 | **12841** |
+| WER over the whole recording | 10.6% | 10.3% |
+| Right person, first / later turns | 25/40, 39/60 | same |
+
+- **This version has not been run on the iPhone yet**; the iPhone tables above are from before the fix.
+- An earlier try did run there: slowest update 3.9 s instead of 15.2 s, but WER over the whole recording 16.1% instead of 12.5%, because it
+  rewrote old text piece by piece with a different window each time. That is why the window is now kept as it is until it is written.
+- Many turns go to the wrong person in this recording, before and after: five recordings with other voices in a row are more people than the
+  8 speakers the app keeps, and in the 8-language part most turns are given to the wrong person.
 
 ## iPhone 17 Pro Max: short clips and dialogs (2026-12-21/22)
 

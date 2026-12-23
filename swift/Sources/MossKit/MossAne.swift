@@ -50,11 +50,11 @@ final class MossAne {
 
     /// `ids` (audio rows at `pos`) and `prefix`, the part of the answer that is kept, make the prompt; its first `reuse` rows are still
     /// in the KV cache. Returns the whole answer.
-    func generate(_ ids: [Int], audio: [Float16], at pos: [Int], prefix: [Int], reuse: Int, draft: [Int], eos: Set<Int>) async throws -> (ids: [Int], calls: Int) {
+    func generate(_ ids: [Int], audio: [Float16], at pos: [Int], prefix: [Int], reuse: Int, draft: [Int], eos: Set<Int>, stop: ([Int], Int) -> Bool) async throws -> (ids: [Int], calls: Int, ended: Bool) {
         let all = ids + prefix, p = UnsafeMutablePointer<Float16>.allocate(capacity: all.count * width); defer { p.deallocate() }
         for (i, id) in all.enumerated() { table.read(id, to: p + i * width) }
         audio.withUnsafeBufferPointer { a in for (k, i) in pos.enumerated() { (p + i * width).update(from: a.baseAddress! + k * width, count: width) } }
-        return try await decoder.generate(p, n: all.count, reuse: reuse, table: table, prefix: prefix, draft: draft, eos: eos)
+        return try await decoder.generate(p, n: all.count, reuse: reuse, table: table, prefix: prefix, draft: draft, eos: eos, stop: stop)
     }
 }
 
@@ -179,11 +179,11 @@ private final class AneMossDecoder {
         return id
     }
 
-    func generate(_ emb: UnsafePointer<Float16>, n N: Int, reuse: Int, table: Embedding, prefix: [Int], draft: [Int], eos: Set<Int>) async throws -> (ids: [Int], calls: Int) {
+    func generate(_ emb: UnsafePointer<Float16>, n N: Int, reuse: Int, table: Embedding, prefix: [Int], draft: [Int], eos: Set<Int>, stop: ([Int], Int) -> Bool) async throws -> (ids: [Int], calls: Int, ended: Bool) {
         guard N + 72 < cap else { throw MossError("MOSS: too much audio for one window") }
         // The smallest cache that has room for the expected answer (calls take longer the bigger it is); the next one takes over when it is full.
         let expect = N + max(64, draft.count - prefix.count + 48)
-        var C = caches.first { expect < $0.cap } ?? caches.last!, s = min(reuse, N - 1), n = 0, calls = 0
+        var C = caches.first { expect < $0.cap } ?? caches.last!, s = min(reuse, N - 1), n = 0, calls = 0, verified = 0
         if C !== current { copy(current.hist, 0, C.hist, 0, s); current = C }
         while s < N { n = min(C.sizes.last!, N - s); try await step(C, fit(n, C.sizes), emb + s * width, start: s, n: n, logits: false); calls += 1; s += n }
         let y = C.entries[fit(n, C.sizes)]!.y!
@@ -200,7 +200,9 @@ private final class AneMossDecoder {
             let l = C.entries[T]!.logits!
             var i = 0; next = best(l, 0)
             while i < guess.count, next == guess[i], !eos.contains(next) { out.append(next); i += 1; next = best(l, i) }
+            verified += 1
+            if stop(out, verified) { return (out, calls, eos.contains(next)) }
         }
-        return (out, calls)
+        return (out, calls, true)
     }
 }

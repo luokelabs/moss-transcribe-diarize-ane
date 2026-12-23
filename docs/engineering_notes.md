@@ -42,9 +42,16 @@ verified in one call; the output is the same as without a draft.
 
 1. **Drafts must be token ids.** Re-tokenizing the text gives other tokens around `][S`, and the draft breaks at the 5th token.
 2. **Timestamps move by 0.01 s between answers.** A strict comparison then loses the rest of the draft. `AlignedDraft` aligns
-   the last 24 output tokens with the draft by edit distance and goes on from there.
+   the last output tokens with the draft by edit distance and goes on from there. Three more things broke it: the token before a time
+   depends on the punctuation (`.[`, `?[`, `,[` are single tokens), two lines get joined into one, and the last digit of many times
+   changes at once. So it first jumps to the nearest place in the draft with the words just written, and remembers how last digits changed.
 3. **Settled text is not written again.** What is more than 25 s old stays as it is; the whole window is written once more only before it is
    frozen. Final scores of 8 recordings were identical, and updates no longer get slower as the window grows.
+4. **That last rewrite is spread over several updates.** It can take hundreds of calls. The window is kept as it is at that moment, and each
+   update does about 40 calls of it after the newest words are written. What did not work: leaving it out (WER 4.9 → 18.8% on 8 languages),
+   a call limit on every update (the newest words never got written), rewriting piece by piece while the window grows (WER 10.6 → 12.7%).
+5. **MOSS can get stuck** and repeat a line or a phrase until its memory is full. `stuck` sees that and goes on with the last answer.
+6. **Look at the lag too.** Neither the slowest update nor the final WER shows that the text on screen has stopped.
 
 ## Who is who (`swift/Sources/MossKit/Voice.swift`)
 
