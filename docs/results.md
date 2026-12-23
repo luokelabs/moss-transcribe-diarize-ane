@@ -63,9 +63,9 @@ The averages are close because the hot phone slows the GPU down: it then uses le
 - The slowest ANE update (15.2 s) was at the cut of a window: the draft no longer matched and nearly all of the window was written again, one token per
   call (394 calls). The long GPU updates at its cuts have the same cause. Changed since, see the next section.
 
-## Window cuts: before and after the fix (Mac, GPU, 2026-12-23)
+## Window cuts: before and after the fix (2026-12-23)
 
-The same 611 s, window 75 s, one update per second of audio, one run each.
+Mac, GPU: the same 611 s, window 75 s, one update per second of audio, one run each.
 
 | | Before | After |
 |---|---|---|
@@ -75,9 +75,22 @@ The same 611 s, window 75 s, one update per second of audio, one run each.
 | WER over the whole recording | 10.6% | 10.3% |
 | Right person, first / later turns | 25/40, 39/60 | same |
 
-- **This version has not been run on the iPhone yet**; the iPhone tables above are from before the fix.
-- An earlier try did run there: slowest update 3.9 s instead of 15.2 s, but WER over the whole recording 16.1% instead of 12.5%, because it
-  rewrote old text piece by piece with a different window each time. That is why the window is now kept as it is until it is written.
+- Eight recordings (four of them real voices): all scores the same as before.
+
+The same fix on the iPhone (ANE, one run each; the phone was plugged in, before: unplugged):
+
+| | Before | After |
+|---|---|---|
+| 611 s: slowest update / updates over 5 s | 15.2 s / 5 | **5.7 s / 1** |
+| 611 s: update p50 / p90 | 1.0 / **2.0 s** | 1.05 / 2.8 s |
+| 611 s: WER | 12.5% | 11.6% |
+| 8 languages, 83 s: slowest update, WER, DER | 4.0 s, 4.2%, 14.7% | 3.5 s, 4.2%, 14.7% |
+| Game show, 158 s: slowest update, WER | **3.9 s**, 8.8% | 4.7 s, **6.8%** |
+| Game show: right person, first / later turns, DER | **7/8**, 19/20, **8.9%** | 5/8, 20/20, 14.0% |
+
+- **Better, not finished.** Updates take 3–4.5 s while the window is written again (about 15 s around every cut), and once the decoder's
+  memory was nearly full before that was done, so the rest had to be written in one go (5.7 s).
+- The game show got more people wrong in this run. Three runs of earlier versions had 7/8 first turns; whether this is chance or the fix is open.
 - Many turns go to the wrong person in this recording, before and after: five recordings with other voices in a row are more people than the
   8 speakers the app keeps, and in the 8-language part most turns are given to the wrong person.
 

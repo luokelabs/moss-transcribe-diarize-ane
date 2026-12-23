@@ -97,8 +97,8 @@ More in [docs/engineering_notes.md](docs/engineering_notes.md).
 
 - At most 8 people. More words wrong than on the GPU, above all with many languages.
 - When people talk across each other from the start, a first turn can go to the wrong person.
-- In the iPhone test above, 5 of 428 updates took 5–15 s, mostly at window cuts. The code has a fix since (slowest update on a Mac 69.6 → 3.0 s, same
-  accuracy), but it has not been run on the iPhone yet: see [results](docs/results.md).
+- In the battery test above, 5 of 428 updates took 5–15 s, mostly at window cuts. With the fix since, one took 5.7 s, but updates take
+  3–4.5 s around a cut, and one recording got more people wrong: see [results](docs/results.md).
 - iOS stops GPU work in the background; the ANE version should go on, but that is not tested.
 - Measured on synthetic recordings with one run each; not tested on long meetings.
 
