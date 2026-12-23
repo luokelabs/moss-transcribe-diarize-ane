@@ -1,0 +1,19 @@
+moss-transcribe-diarize-ane
+Copyright 2026 the moss-transcribe-diarize-ane authors (Luoke Labs). Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This project uses or derives from:
+
+- MOSS-Transcribe-Diarize (https://huggingface.co/OpenMOSS-Team/MOSS-Transcribe-Diarize), OpenMOSS team, Apache License 2.0.
+  The model itself is not included; scripts/download.sh fetches it.
+- Whisper (https://github.com/openai/whisper), MIT License, and Qwen3 (https://github.com/QwenLM/Qwen3), Apache License 2.0:
+  the architectures of the encoder and the decoder inside MOSS.
+- WeSpeaker ResNet34-LM (https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM): voice embeddings,
+  CC BY 4.0. Not included; scripts/download.sh fetches it and export/spk_coreml.py converts it to Core ML.
+- ANEMLL Forge (https://github.com/Anemll/anemll-forge), Copyright (c) 2026 ANEMLL contributors, MIT License. Not vendored:
+  scripts/setup.sh clones it. Used for the Core AI Swift bridge; swift/Sources/MossKit/CoreAIRun.swift and
+  export/decoder.py follow its design.
+- qwen3-asr-ane (https://github.com/luokelabs/qwen3-asr-ane), Apache License 2.0: export/decoder.py is based on it.
+- MLX and MLX Swift (https://github.com/ml-explore/mlx), mlx-lm: MIT License.
+- Hugging Face transformers (Apache-2.0): tokenizer and WhisperFeatureExtractor.
+- Common Voice zh-CN (CC0) and ASCEND: training audio for the short-window encoder. Not included; see the dataset pages.
+- luoke-bench (https://github.com/luokelabs/luoke-bench): voice test sets and scorer used by eval/ (cloned on request).

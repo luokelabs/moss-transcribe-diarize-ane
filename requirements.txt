@@ -1,0 +1,16 @@
+# tested on macOS 27.0.1, Python 3.13 (the exports also ran on 3.12)
+# runtime (moss_ane.py)
+coremltools==9.0
+numpy==2.3.5
+transformers==5.12.1
+tokenizers==0.22.2
+huggingface_hub>=1.19
+# export (export/), encoder distillation (train/), reference (ref/)
+coreai-core==1.0.0b2
+coreai-torch==0.4.2
+coreai-opt==0.2.1
+torch==2.11.0
+safetensors==0.7.0
+pyarrow          # train/prep_data.py
+scipy            # eval/rt_score.py
+# GPU baseline (gpu_mlx.py) and export/encoder_mlx.py: scripts/setup.sh --gpu adds mlx==0.32.4 and mlx-lm

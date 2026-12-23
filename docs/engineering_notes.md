@@ -1,0 +1,67 @@
+# Engineering notes
+
+## The model
+
+| Part | What it is |
+|---|---|
+| Audio encoder | Whisper-medium encoder (24 layers, d 1024, 80 mel bins), always on 30 s of padded audio |
+| Adaptor | 4 frames merged into one row (12.5 rows/s), linear 4096→1024, SiLU, linear, LayerNorm |
+| Decoder | Qwen3-0.6B (28 layers, d 1024, tied vocabulary of 151,936) |
+| Diarization | No separate module: the decoder writes `[start][S01]text[end]` |
+
+Audio costs 12.5 prompt rows per second; prompt plus answer is about 27 tokens per second of dense talk.
+
+## Encoder
+
+1. **GELU.** The erf / tanh GELU of the ANE is about 4% off per op. `x · sigmoid(1.5957691 · (x + 0.044715 x³))` fixes it.
+2. **Short windows need training.** The encoder has only ever seen 30 s inputs; cut short, its output is 24% (8 s) or 8.7% (20 s)
+   off. `train/distill_enc.py` distils the same weights to run on 4 / 8 / 12 / 20 s (3000 steps, under 3 hours on the M6): 7.6% and
+   6.2%. 30 s got worse (6.9%), so 30 s stays on the original weights.
+3. **int8 activations need SmoothQuant.** Plain W8A8 destroys the encoder (cosine 0.76 or less). With SmoothQuant (alpha 0.5, folded into existing
+   weights, no op added) and the fc2 and adaptor inputs left in fp16, accuracy is unchanged and the 30 s pass goes 157 → 143 ms.
+4. **int8 weights alone are easy.** For the short windows, per-channel int8 weights with fp16 activations are 2.1% (8 s) and 1.9% (20 s) off
+   the fp16 package; 599 → 299 MB (`export/enc_win_w8.py`).
+5. **Every loaded function has its own copy of the weights on the ANE**, although the package stores them once. Holding only the
+   window in use saves about 1 GB on the iPhone; a switch costs 40–70 ms on the M6 and 60–144 ms on the iPhone.
+6. **The first load of each window compiles it**, over 10 s on the iPhone. Load every window once at the start, or the first
+   20 s and 30 s requests hang in the middle of a meeting (10.6 and 14.7 s before, under 5 s after).
+
+## Decoder
+
+1. **The host owns the KV cache.** Each call reads the history and returns only its new rows. The cost of a call grows with the size of the
+   history (7.4 ms per token at 1024 rows, 6.0 ms at 512), so one package has entries for several sizes and the smallest that fits is used.
+2. **At most 7 entry points per chunk**; the 8th silently runs off the ANE. All entries share one copy of the weights.
+3. **`down_proj` inputs are scaled by 1/128**, else int8 matmuls overflow fp16 on Qwen3's massive activations.
+4. **Two chunks of 14 layers do not work** with three entries (`no procedureInfo entry`); four chunks of 7 do.
+5. **The embedding table in int8**, one scale per row: 311 → 156 MB, 1.8% average error per row (`export/embed_i8.py`).
+
+## Drafts
+
+Live transcription hears the window again every second. The previous answer is the draft, and up to 63 tokens of it are
+verified in one call; the output is the same as without a draft.
+
+1. **Drafts must be token ids.** Re-tokenizing the text gives other tokens around `][S`, and the draft breaks at the 5th token.
+2. **Timestamps move by 0.01 s between answers.** A strict comparison then loses the rest of the draft. `AlignedDraft` aligns
+   the last 24 output tokens with the draft by edit distance and goes on from there.
+3. **Settled text is not written again.** What is more than 25 s old stays as it is; the whole window is written once more only before it is
+   frozen. Final scores of 8 recordings were identical, and updates no longer get slower as the window grows.
+
+## Who is who (`swift/Sources/MossKit/Voice.swift`)
+
+MOSS often gives a returning speaker a new number, or two people the same one. A small voice model (WeSpeaker, 13 MB, on the CPU)
+decides who a turn belongs to.
+
+1. **Windows.** The audio cannot grow for ever (75 s on the ANE with 2048 rows, 120 s on the GPU): after that the finished
+   part is frozen and MOSS starts afresh, with speaker numbers from S01 again.
+2. **Hand over who is who at the cut.** The lines both windows hear carry the person over. With people talking across each other the voice alone
+   gets it wrong, and one wrong turn spoils the voice print of the next person.
+3. **No verdict on too little voice.** Somebody heard for less than 1.5 s without others talking has no reliable voice print yet, so
+   "does not sound like them" does not split them into two people.
+
+## Operations
+
+- Low disk makes macOS drop compiled programs: `nilError` at load (Core AI; `fix_cache.py`), or a crash of a running app (Core ML on the
+  GPU: the reason the GPU encoder here is MLX). Keep 15+ GB free.
+- iOS kills GPU work in the background: `MossTranscriber.paused` stops it in time.
+- Set `MPSGRAPH_ANE_BONDED_COMPILE_MODE=2` before loading the decoder (both runtimes do).
+- The original fp32 model on MPS with minutes of audio hung a 36 GB Mac. Use the CPU for `ref/ref_torch.py`, or short clips.

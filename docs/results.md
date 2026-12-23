@@ -1,0 +1,99 @@
+# Results
+
+## iPhone 17 Pro Max: live transcription of whole recordings (2026-12-23)
+
+Swift runtime inside a demo app; one update per second, played in real time. ANE: 8-bit files, window 75 s. GPU: MLX Swift, 8-bit, window 120 s.
+One run per recording and side, so small differences are noise. The GPU runs are from the version before the last two speaker rules;
+on a Mac those did not change the GPU scores of these three recordings.
+
+| | ANE | GPU |
+|---|---|---|
+| Model files | 1399 MB | **1323 MB** |
+| App memory, typical / peak | **1.6 / 1.6 GB** | 2.2 / 2.6–2.9 GB |
+| First start after an install | 140 s (compiles; 24–25 s after an app update) | not measured |
+| Later starts | 1 s | 1 s |
+
+| | Conference talk, 8 people, 5 languages, 141 s | 8 people, 8 languages, 83 s | Game show, 8 people talking across each other, 158 s |
+|---|---|---|---|
+| Update p50 / p90, ANE | 1.05 / **1.7** s | **0.85 / 1.8** s | **0.9 / 1.5** s |
+| Update p50 / p90, GPU | **1.0** / 1.9 s | 1.0 / 4.0 s | 1.1 / 2.1 s |
+| Slowest update, ANE / GPU | **4.7** / 8.2 s | **4.0** / 8.2 s | **3.9** / 6.3 s |
+| Right person, first turn, ANE / GPU | 8/8 / 8/8 | 7/8 / 7/8 | 7/8 / 7/8 |
+| Right person, later turns, ANE / GPU | 8/8 / 8/8 | 11/12 / 11/12 | 19/20 / 19/20 |
+| DER, ANE / GPU | **7.3** / 8.0% | 14.7 / **14.2%** | 8.9 / 8.9% |
+| WER, ANE / GPU | 5.2 / **3.9%** | 4.2 / **1.6%** | 8.8 / **7.8%** |
+
+The three recordings are synthetic (cloned or system voices) and are not included. The game show is scored on its first 136 s.
+
+### What the last changes did (ANE)
+
+| | Before | After |
+|---|---|---|
+| Everything in 8 bit: files / peak memory (conference talk) | 1868 MB / 1924 MB | 1399 MB / 1639 MB |
+| WER, conference talk | 6.2% | 5.2% (one run each: no loss seen) |
+| All encoder windows compiled at the start: slowest update (conference talk) | 14.7 s | 3.8 s |
+| Speaker hand-over between windows + no verdict on little voice: game show, first turns / DER | 4/8 / 15.7% | 7/8 / 8.9% |
+
+The two speaker rules were found on the game show. Check on a Mac (GPU, both window lengths, 8 recordings, 4 of them real voices):
+at 75 s the game show got better, one long recording got one more first turn right, and no other score moved by more than 0.2 points of DER; at 120 s seven were unchanged and one long
+recording with 9 people got worse (DER 21.5 → 23.9%, the same number of turns right).
+
+## iPhone 17 Pro Max: 10 minutes of live transcription on battery (2026-12-23)
+
+611 s of the synthetic recordings above in a row, unplugged, screen on. Power is the battery drain of the whole phone (Xcode Power Profiler,
+`eval/phone_power.py`, 19 Wh assumed for the battery). Idle, with the app open, before / between / after: 0.65 / 0.53 / 0.51 W.
+
+| | ANE | GPU |
+|---|---|---|
+| Average power | **6.3 W** (33%/h) | 6.7 W (35%/h) |
+| Power, first minute → last minute | 5.5 → 6.4 W | 8.9 → 5.7 W |
+| Net energy per second of audio | **5.8 J** | 6.4 J |
+| Updates delivered | **428** | 282 |
+| Net energy per update | **8.2 J** | 13.8 J |
+| Update p50 / p90 | **1.0 / 2.0 s** | 1.4 / 4.5 s |
+| Update p50, minutes 1–2 → 9–10 | **1.0 → 1.05 s** | 1.0 → 2.45 s |
+| Updates over 5 s / slowest | **5 / 15.2 s** | 25 / 19.2 s |
+| iOS thermal state | fair after 8 min | fair after 1 min, serious after 5 min |
+| App memory, peak | **1.65 GB** | 2.7 GB |
+
+The averages are close because the hot phone slows the GPU down: it then uses less power and delivers fewer updates.
+
+- One run each, ANE first; the GPU started after a 3 minute pause on a phone that was still slightly warm, which counts against it.
+- The windows differ (75 s and 120 s), so this compares the two versions as they are, not the two processors at equal work.
+- The slowest ANE update (15.2 s) was at the cut of a window: the draft no longer matched and nearly all of the window was written again, one token per
+  call (394 calls). The long GPU updates at its cuts have the same cause. Not solved.
+
+## iPhone 17 Pro Max: short clips and dialogs (2026-12-21/22)
+
+12 clips (AISHELL, Common Voice, ASCEND) and 4 synthetic dialogs of 22–28 s, 3 repetitions; same encoder windows on both sides; ANE before the 8-bit step.
+
+| p50 | ANE | GPU |
+|---|---|---|
+| Clip, final request / intermediate request | **175 / 234 ms** | 253 / 343 ms |
+| Dialog, final request | **609 ms** | 644 ms |
+| Accuracy (clips) | 93.1% | 93.1% |
+| Net energy per second of streamed audio (two rounds) | **2.88 J** | 4.18 J |
+
+## Mac mini M6, 32 GB (2026-12-22)
+
+Python runtimes; 300 short recordings of luoke-bench and 24 synthetic dialogs, streamed; fp16 short windows on both sides.
+
+| | ANE | GPU (MLX) |
+|---|---|---|
+| Clip, final p50 / p90 | 114 / 230 ms | **104 / 164 ms** |
+| Dialog, final p50 / p90 | 347 / **591** ms | **226** / 652 ms |
+| Character accuracy | 93.61% | 93.74% (original model: 93.90%) |
+| Dialog CER / cpCER / speaker count right | 2.15 / 6.22% / 23 of 24 | same |
+| Process memory | **0.50 GB** | 2.55 GB |
+| Wired memory above idle, p50 / max | **1.60 / 1.77 GB** | 1.81 / 2.80 GB |
+| Whole-machine power | **23.3 W** | 37.2 W |
+| Energy per item, total / net of idle | **34.0 / 23.4 J** | 47.9 / 38.6 J |
+
+On the M6 the GPU is the faster one at the same work (30 s encoder 80 vs 142 ms, prefill about 2×, one token 5.9 vs 7.9 ms);
+the ANE saves energy. The 8-bit phone build has not been measured on the M6.
+
+Encoder windows on the M6 ANE: 15 / 33 / 48 / 74–102 / 143 ms for 4 / 8 / 12 / 20 / 30 s.
+
+## Not measured
+
+Long meetings (over 11 minutes), running in the background, a real microphone on the iPhone.
