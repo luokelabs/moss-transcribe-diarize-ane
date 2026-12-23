@@ -63,7 +63,51 @@ The averages are close because the hot phone slows the GPU down: it then uses le
 - The slowest ANE update (15.2 s) was at the cut of a window: the draft no longer matched and nearly all of the window was written again, one token per
   call (394 calls). The long GPU updates at its cuts have the same cause. Changed since, see the next section.
 
-## Window cuts: before and after the fix (2026-12-23)
+## Window cuts: second fix (2026-12-23)
+
+Three changes: a time that moved by a hair no longer breaks the draft, each update has one limit for new words and rewriting together, and
+lines written with the full window in view are carried over the cut instead of written anew (why: [engineering notes](engineering_notes.md#drafts)).
+
+iPhone 17 Pro Max, ANE. "First fix" is the section below, one run each. The second fix: 611 s once, game show three times, 8 languages twice.
+
+| | First fix | Second fix |
+|---|---|---|
+| 611 s: slowest update / updates over 3 s | 5.7 s / 35 | **3.6 s / 2** |
+| 611 s: update p50 / p90 | 1.05 / 2.8 s | **0.9 / 1.6 s** |
+| 611 s: WER | 11.6% | **5.1%** |
+| Game show, 158 s: slowest update | 4.7 s | **2.0–2.6 s** |
+| Game show: right person, first / later turns, DER | 5/8, **20/20**, 14.0% | **7/8** in all three, 19/20, **8.9–9.3%** |
+| Game show: WER | **6.8%** | 8.8% |
+| 8 languages, 83 s: slowest update | 3.5 s | 3.3 and 3.7 s |
+| 8 languages: WER, DER | **4.2%, 14.7%** | 12.9%, 16.4% (both runs) |
+
+One run says little here: where the window is cut depends on the speed, and the text depends on where it is cut. So the same recordings
+were run on a Mac with the iPhone's speed simulated from the number of decoder calls, at several speeds (0.8–1.2 times as slow):
+
+| | First fix | Second fix |
+|---|---|---|
+| 611 s, 3 speeds: updates over 3 s / over 5 s while recording | 55 / 3 | **5 / 0** |
+| 611 s, 3 speeds: slowest update while recording | 7.9 s | **3.6 s** |
+| 611 s, 3 speeds: mean WER | 10.3% | **6.8%** |
+| 8 languages, 5 speeds: mean WER | 10.5% | **3.3%** |
+| Game show, 5 speeds: first turns to the right person | 7/8 four times, 5/8 once | **7/8 five times** |
+
+**Not solved: MOSS sometimes goes on in the wrong language.**
+
+- On the iPhone it wrote one Korean sentence in Japanese, with the same meaning. That is most of the 12.9%.
+- In one full-speed run on the Mac it translated about a minute of German, English and Spanish into French: WER 18.8% over the 611 s,
+  against 10.3% with the first fix. The first fix does the same on this passage at one of the simulated speeds.
+- Over all runs, iPhone and Mac: 611 s 8.4% (6 runs) against 10.5% (5 runs), 8 languages 5.6% (8 runs) against 8.8% (7 runs).
+
+Also:
+
+- On a phone 20% slower than measured, one update took 6.0 s (simulated).
+- The words on screen can still stand still for up to about 7 s while somebody speaks, as before.
+- With more than 8 people, first turns were right 22–25 times out of 40, before 24–25.
+- Eight recordings at full speed on the Mac: the right person as often as before within one turn, WER 9.2% (before 5.6%) on the
+  five-language dialog and within 2 points on the others.
+
+## Window cuts: first fix (2026-12-23)
 
 Mac, GPU: the same 611 s, window 75 s, one update per second of audio, one run each.
 
@@ -90,7 +134,7 @@ The same fix on the iPhone (ANE, one run each; the phone was plugged in, before:
 
 - **Better, not finished.** Updates take 3–4.5 s while the window is written again (about 15 s around every cut), and once the decoder's
   memory was nearly full before that was done, so the rest had to be written in one go (5.7 s).
-- The game show got more people wrong in this run. Three runs of earlier versions had 7/8 first turns; whether this is chance or the fix is open.
+- The game show got more people wrong in this run. Three runs of earlier versions had 7/8 first turns; the cut came earlier and landed right before three people talking at once.
 - Many turns go to the wrong person in this recording, before and after: five recordings with other voices in a row are more people than the
   8 speakers the app keeps, and in the 8-language part most turns are given to the wrong person.
 

@@ -44,14 +44,24 @@ verified in one call; the output is the same as without a draft.
 2. **Timestamps move by 0.01 s between answers.** A strict comparison then loses the rest of the draft. `AlignedDraft` aligns
    the last output tokens with the draft by edit distance and goes on from there. Three more things broke it: the token before a time
    depends on the punctuation (`.[`, `?[`, `,[` are single tokens), two lines get joined into one, and the last digit of many times
-   changes at once. So it first jumps to the nearest place in the draft with the words just written, and remembers how last digits changed.
+   changes at once. So it first jumps to the nearest place in the draft with the words just written. A time that differs from the draft only in
+   the last digit, or by one in the first decimal, counts as the same and keeps the draft's digit: on one recording the rewrite
+   of item 4 took 34 calls instead of 82.
 3. **Settled text is not written again.** What is more than 25 s old stays as it is; the whole window is written once more only before it is
    frozen. Final scores of 8 recordings were identical, and updates no longer get slower as the window grows.
 4. **That last rewrite is spread over several updates.** It can take hundreds of calls. The window is kept as it is at that moment, and each
-   update does about 40 calls of it after the newest words are written. What did not work: leaving it out (WER 4.9 → 18.8% on 8 languages),
-   a call limit on every update (the newest words never got written), rewriting piece by piece while the window grows (WER 10.6 → 12.7%).
-5. **MOSS can get stuck** and repeat a line or a phrase until its memory is full. `stuck` sees that and goes on with the last answer.
-6. **Look at the lag too.** Neither the slowest update nor the final WER shows that the text on screen has stopped.
+   update does some of it after the newest words are written, about 60 calls for both together, 90 when the decoder's memory fills up.
+   What did not work: leaving it out (WER 4.9 → 18.8% on 8 languages), a call limit on every update (the newest words never got written), rewriting piece by piece while the window grows (WER 10.6 → 12.7%),
+   starting 12 s earlier (10.3 → 16.6%), holding the newest words back until the rewrite is done (the screen stood still for 10 s).
+5. **Lines go over the cut as they are.** They used to be written again in the new window. Without the speakers' earlier sentences in view MOSS
+   then went on in the language of its first lines, Korean and Japanese in German for example, and that took up to 146 calls. Now lines that
+   ended more than 6 s before the end of the old window stay as written there. A mistake in them stays as well.
+6. **MOSS can change its mind** about many lines at once, for example Japanese into Latin letters (267 calls, 9 s, and worse text). If 80 calls
+   do not get through the old lines, they stay as they were and only the newest words are written.
+7. **MOSS can get stuck** and repeat a line or a phrase until its memory is full. `stuck` sees that and goes on with the last answer.
+8. **Look at the lag too.** Neither the slowest update nor the final WER shows that the text on screen has stopped.
+9. **Run every recording at several speeds.** The speed decides where the window is cut, and that alone moved the WER of one recording by 5 points
+   and more.
 
 ## Who is who (`swift/Sources/MossKit/Voice.swift`)
 

@@ -97,10 +97,10 @@ More in [docs/engineering_notes.md](docs/engineering_notes.md).
 
 - At most 8 people. More words wrong than on the GPU, above all with many languages.
 - When people talk across each other from the start, a first turn can go to the wrong person.
-- In the battery test above, 5 of 428 updates took 5–15 s, mostly at window cuts. With the fix since, one took 5.7 s, but updates take
-  3–4.5 s around a cut, and one recording got more people wrong: see [results](docs/results.md).
+- In the battery test above, 5 of 428 updates took 5–15 s, mostly at window cuts. With the fixes since, the slowest took 3.6 s.
+- With several languages in one recording MOSS sometimes goes on in the wrong one, or translates: see [results](docs/results.md).
 - iOS stops GPU work in the background; the ANE version should go on, but that is not tested.
-- Measured on synthetic recordings with one run each; not tested on long meetings.
+- Measured on synthetic recordings with one run each for most; not tested on long meetings.
 
 ## License and credits
 
