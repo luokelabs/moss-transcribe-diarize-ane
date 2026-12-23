@@ -1,6 +1,6 @@
 #!/bin/bash
 # Download the source models: MOSS-Transcribe-Diarize (~1.7 GB) and the WeSpeaker voice model (~26 MB), into ./models.
-# The converted ANE files are not published; build them with scripts/build.sh.
+# For building the models yourself (scripts/build.sh). Converted files: huggingface.co/luokelabs/MOSS-Transcribe-Diarize-CoreAI-ANE
 set -euo pipefail
 cd "$(dirname "$0")/.."
 HF=.venv/bin/hf; [ -x "$HF" ] || HF=hf

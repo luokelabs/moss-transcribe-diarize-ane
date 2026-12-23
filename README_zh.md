@@ -31,7 +31,7 @@
 - `eval/`：短录音、多人对话、说话人评分。`tools/`：耗时分析和量化诊断。
 - `scripts/`：安装、下载、构建、内存保护。
 
-**没有发布转换好的模型文件**，用 `scripts/build.sh` 自己构建。短窗口编码器要先训练约 3 小时。
+转换好的模型在 Hugging Face：**[luokelabs/MOSS-Transcribe-Diarize-CoreAI-ANE](https://huggingface.co/luokelabs/MOSS-Transcribe-Diarize-CoreAI-ANE)**（`ane/` 1.4 GB，`gpu/` 1.3 GB）。
 
 ## 要求
 
@@ -39,9 +39,9 @@
 - 磁盘留 15 GB 以上。空间不够时 macOS 会清掉编译好的程序，加载报 `nilError`（用 `fix_cache.py` 修）。
 - iPhone App 需要 `com.apple.developer.kernel.increased-memory-limit` 权限。
 
-## 构建和运行
+## 运行和构建
 
-命令见 [英文 README](README.md#build)。这些脚本由实际构建时用的脚本整理而来，还没有从空目录完整跑过一遍。
+下载模型后直接运行，命令见[英文 README](README.md#quick-start)。只有想改模型时才需要[自己构建](README.md#build-the-models-yourself)，短窗口编码器要先训练约 3 小时。构建脚本由实际构建时用的脚本整理而来，还没有从空目录完整跑过一遍。
 
 ## 怎么做到的
 

@@ -32,7 +32,7 @@ In short: the ANE needs less memory and keeps its speed over 10 minutes; the GPU
 - `eval/`: short recordings, dialogs, speaker scores (DER, turns, WER). `tools/`: profiling and quantization diagnosis.
 - `scripts/`: setup, download, build, memory watchdog.
 
-Model files are **not published**; `scripts/build.sh` makes them. The short windows need the distilled encoder, which takes about 3 hours of training.
+Converted model files: **[luokelabs/MOSS-Transcribe-Diarize-CoreAI-ANE](https://huggingface.co/luokelabs/MOSS-Transcribe-Diarize-CoreAI-ANE)** on Hugging Face (`ane/` 1.4 GB, `gpu/` 1.3 GB).
 
 ## Requirements
 
@@ -40,7 +40,31 @@ Model files are **not published**; `scripts/build.sh` makes them. The short wind
 - 15+ GB of free disk: when it runs low, macOS drops compiled programs and loading fails with `nilError` (`fix_cache.py`).
 - An iPhone app needs the `com.apple.developer.kernel.increased-memory-limit` entitlement.
 
-## Build
+## Quick start
+
+```bash
+git clone https://github.com/luokelabs/moss-transcribe-diarize-ane && cd moss-transcribe-diarize-ane
+hf download luokelabs/MOSS-Transcribe-Diarize-CoreAI-ANE --local-dir models/hf      # add --include "ane/*" or "gpu/*" for one of them
+cd swift && xcodebuild -scheme mossbench -destination platform=macOS -configuration Release -derivedDataPath .build/dd build
+B=.build/dd/Build/Products/Release/mossbench
+$B ../models/hf/gpu meeting.wav out.json                 # GPU, one update per second of audio
+$B ../models/hf/ane meeting.wav out.json 1 75 25 ane     # ANE: step, window, seconds before text settles
+```
+
+In an app:
+
+```swift
+let moss = try await MossTranscriber(directory: modelURL, ane: true)
+let u = try await moss.update(newSamples)          // 16 kHz mono, about once a second
+for s in u.segments { print(s.start, s.end, s.person ?? -1, s.text) }
+_ = try await moss.update([], final: true)         // at the end
+```
+
+The first start after an install compiles for the ANE (one to two and a half minutes on the iPhone), later ones take a second.
+
+## Build the models yourself
+
+Only needed to change them. The short windows need the distilled encoder, about 3 hours of training.
 
 ```bash
 git clone https://github.com/luokelabs/moss-transcribe-diarize-ane && cd moss-transcribe-diarize-ane
@@ -58,26 +82,6 @@ scripts/build.sh mac                                     # models/MOSS-ANE, for 
 ```
 
 These scripts are the cleaned-up form of what built the measured files; the whole chain has not been run from an empty checkout yet.
-
-## Run
-
-```bash
-cd swift && xcodebuild -scheme mossbench -destination platform=macOS -configuration Release -derivedDataPath .build/dd build
-B=.build/dd/Build/Products/Release/mossbench
-$B ../models/MOSS-GPU meeting.wav out.json                 # GPU, one update per second of audio
-$B ../models/MOSS-ANE-phone meeting.wav out.json 1 75 25 ane   # ANE: step, window, seconds before text settles
-```
-
-In an app:
-
-```swift
-let moss = try await MossTranscriber(directory: modelURL, ane: true)
-let u = try await moss.update(newSamples)          // 16 kHz mono, about once a second
-for s in u.segments { print(s.start, s.end, s.person ?? -1, s.text) }
-_ = try await moss.update([], final: true)         // at the end
-```
-
-The first start after an install compiles for the ANE (one to two and a half minutes on the iPhone), later ones take a second.
 
 ## How it works
 
