@@ -97,8 +97,10 @@ More in [docs/engineering_notes.md](docs/engineering_notes.md).
 
 - At most 8 people. More words wrong than on the GPU, above all with many languages.
 - When people talk across each other from the start, a first turn can go to the wrong person.
-- In the battery test above, 5 of 428 updates took 5–15 s, mostly at window cuts. With the fixes since, the slowest took 3.6 s.
-- With several languages in one recording MOSS sometimes goes on in the wrong one, or translates: see [results](docs/results.md).
+- In the battery test above, 5 of 428 updates took 5–15 s, mostly at window cuts. With the fixes since, the slowest took 3.5–4.7 s.
+- MOSS sometimes goes on in the wrong language, or translates. The app now checks every line for that; single words can still be wrong. The
+  newest rules were tested on an iPhone 15 Plus and a Mac, not yet on the iPhone 17 Pro Max: see [results](docs/results.md).
+- An iPhone 15 Plus is too slow for live captions: the text is up to 9 s behind, and the last update after stopping took 6–17 s at the end of 10 minutes.
 - iOS stops GPU work in the background; the ANE version should go on, but that is not tested.
 - Measured on synthetic recordings with one run each for most; not tested on long meetings.
 

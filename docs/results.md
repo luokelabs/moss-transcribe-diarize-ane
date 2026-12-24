@@ -63,6 +63,53 @@ The averages are close because the hot phone slows the GPU down: it then uses le
 - The slowest ANE update (15.2 s) was at the cut of a window: the draft no longer matched and nearly all of the window was written again, one token per
   call (394 calls). The long GPU updates at its cuts have the same cause. Changed since, see the next section.
 
+## Wrong language (2026-12-24)
+
+With several languages in one recording MOSS sometimes went on in the wrong one, or translated. Heard alone, the same words come out in
+their own language. So every finished line is now heard once by itself, and its text is taken if the language is another one, or if the
+line was spelled letter by letter ("R i k o r d a t e") or had only dots (how: [engineering notes](engineering_notes.md#drafts)).
+
+**iPhone 15 Plus (A16), ANE**, this version, plugged in:
+
+| | Runs | WER | Update p50 / p90 | Slowest while recording | Last update after stopping |
+|---|---|---|---|---|---|
+| 8 languages, 83 s | 1 | 0.3% | 1.1 / 2.7 s | 5.3 s | 2.9 s |
+| Game show, 158 s | 1 | 8.2% | 1.4 / 2.7 s | 3.8 s | 2.6 s |
+| 611 s | 3 | 6.3 / 7.1 / 5.4% | 2.1–2.4 / 4.6–5.1 s | 7.8–8.9 s | **6.3 / 12.5 / 16.7 s** |
+
+- A profiler was attached for about 12 s of the game show and of the first 611 s run.
+- No sentence in the wrong language and none with only dots. Single words are still wrong, for example "Modelen" at the start of a Korean sentence.
+- **Too slow for live captions.** About one update in ten took over 5 s in the 611 s, most where the language changes every few seconds, and
+  the text was up to 9 s behind. It caught up each time. One decoder call takes about 58 ms, on the iPhone 17 Pro Max about 36 ms.
+- The app shows 0.5–0.65 GB of memory, against 1.6–1.7 GB on the iPhone 17 Pro Max. The difference is about the size of the model weights,
+  so iOS probably does not count them for the app on this phone; plan with 1.5 GB or more.
+
+**iPhone 17 Pro Max: this version has not been run there.** The one before it, without the rules for spelled-out lines and lines with
+only dots, had:
+
+| | Second fix (below) | With the language check, before the last rules |
+|---|---|---|
+| 8 languages: WER | 12.9% (2 runs) | **0.3%** (3 runs) |
+| Game show: WER, first turns | 8.8%, 7/8 (3 runs) | 8.8%, 7/8 (2 runs) |
+| 611 s: WER | **5.1%** (1 run) | 6.4 / 5.9 / 9.9% |
+| 611 s: slowest update while recording | 3.6 s | 3.5 / 4.3 / 4.7 s |
+
+In the third 611 s run a short Spanish line was written in German and another one as dots. The last rules are meant for that, but neither error
+came back on the Mac, even without them, so it is not shown that they are fixed.
+
+Mac, the 611 s at 8 simulated speeds of the iPhone 17 Pro Max (0.9–1.35 times as slow):
+
+| | Second fix | This version |
+|---|---|---|
+| WER, mean / worst | 7.4 / 8.7% | **5.6 / 6.3%** |
+| Updates over 3 s / over 5 s while recording, all speeds | **28** / 2 | 56 / 2 |
+| Slowest update while recording | 6.2 s | **5.2 s** |
+| Slowest last update after stopping | **3.4 s** | 7.4 s |
+
+- The check costs time: more updates over 3 s, and a longer wait at the end, when all lines not yet checked are heard.
+- At two of the 8 speeds one short goodbye was still lost or wrong.
+- Mac at full speed: 8 shorter recordings the same as before the last rules, 611 s 5.4% (before them 5.8%).
+
 ## Window cuts: second fix (2026-12-23)
 
 Three changes: a time that moved by a hair no longer breaks the draft, each update has one limit for new words and rewriting together, and
@@ -92,7 +139,7 @@ were run on a Mac with the iPhone's speed simulated from the number of decoder c
 | 8 languages, 5 speeds: mean WER | 10.5% | **3.3%** |
 | Game show, 5 speeds: first turns to the right person | 7/8 four times, 5/8 once | **7/8 five times** |
 
-**Not solved: MOSS sometimes goes on in the wrong language.**
+**Not solved here: MOSS sometimes goes on in the wrong language** (see the section above for the fix).
 
 - On the iPhone it wrote one Korean sentence in Japanese, with the same meaning. That is most of the 12.9%.
 - In one full-speed run on the Mac it translated about a minute of German, English and Spanish into French: WER 18.8% over the 611 s,

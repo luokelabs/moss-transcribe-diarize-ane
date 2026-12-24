@@ -58,9 +58,14 @@ verified in one call; the output is the same as without a draft.
    ended more than 6 s before the end of the old window stay as written there. A mistake in them stays as well.
 6. **MOSS can change its mind** about many lines at once, for example Japanese into Latin letters (267 calls, 9 s, and worse text). If 80 calls
    do not get through the old lines, they stay as they were and only the newest words are written.
-7. **MOSS can get stuck** and repeat a line or a phrase until its memory is full. `stuck` sees that and goes on with the last answer.
-8. **Look at the lag too.** Neither the slowest update nor the final WER shows that the text on screen has stopped.
-9. **Run every recording at several speeds.** The speed decides where the window is cut, and that alone moved the WER of one recording by 5 points
+7. **Check the language of every finished line, alone.** With several languages in the window MOSS at times goes on in the wrong one or
+   translates. Without its surroundings the same audio comes out right. The line's text is the draft, so a right one costs a few calls. The new
+   text is taken only if the language is another one: alone, a line may have words of somebody who talked at the same time. The exceptions are
+   lines spelled letter by letter, where MOSS lost the words, and lines with only dots. The answers are remembered by time, because the
+   window is written again later; there the times of overlapping lines move by up to half a second.
+8. **MOSS can get stuck** and repeat a line or a phrase until its memory is full. `stuck` sees that and goes on with the last answer.
+9. **Look at the lag too.** Neither the slowest update nor the final WER shows that the text on screen has stopped.
+10. **Run every recording at several speeds.** The speed decides where the window is cut, and that alone moved the WER of one recording by 5 points
    and more.
 
 ## Who is who (`swift/Sources/MossKit/Voice.swift`)
