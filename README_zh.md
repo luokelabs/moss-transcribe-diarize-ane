@@ -6,6 +6,8 @@
 
 > 螺壳实验室的研究发布：这是一次实验，没有用在我们的产品里，不承诺支持和更新。
 
+完整文章和数据：[在 Mac 和 iPhone 的 ANE 上运行 MOSS-Transcribe-Diarize](https://luoke.ai/zh/blog/moss-transcribe-diarize-ane-mac-iphone?utm_source=github&utm_medium=referral)
+
 [English](README.md) · 全部数据和测法：[docs/results.md](docs/results.md) · [工程笔记](docs/engineering_notes.md)（英文）
 
 | iPhone 17 Pro Max 实时转写，3 段录音，每段 8 人 | ANE | GPU（MLX Swift） |
