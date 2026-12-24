@@ -6,6 +6,8 @@ about 1.6 GB of memory on an iPhone 17 Pro Max. A GPU version (MLX) with the sam
 
 > Research release from Luoke Labs: an experiment, not a model used in our products. No support or update guarantees.
 
+Full write-up and results: [Running MOSS-Transcribe-Diarize on the ANE in Macs and iPhones](https://luoke.ai/blog/moss-transcribe-diarize-ane-mac-iphone?utm_source=github&utm_medium=referral)
+
 [中文说明](README_zh.md) · All numbers and how they were measured: [docs/results.md](docs/results.md) · [Engineering notes](docs/engineering_notes.md)
 
 | iPhone 17 Pro Max, live, 3 recordings with 8 people each | ANE | GPU (MLX Swift) |
