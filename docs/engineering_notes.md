@@ -63,9 +63,14 @@ verified in one call; the output is the same as without a draft.
    text is taken only if the language is another one: alone, a line may have words of somebody who talked at the same time. The exceptions are
    lines spelled letter by letter, where MOSS lost the words, and lines with only dots. The answers are remembered by time, because the
    window is written again later; there the times of overlapping lines move by up to half a second.
+   Lines written in Latin letters that look like Japanese or Korean are heard alone too. Several lines of one speaker may be heard together
+   for that, but never with a line that already reads as a language: together, several languages can come out as one.
 8. **MOSS can get stuck** and repeat a line or a phrase until its memory is full. `stuck` sees that and goes on with the last answer.
 9. **Look at the lag too.** Neither the slowest update nor the final WER shows that the text on screen has stopped.
-10. **Run every recording at several speeds.** The speed decides where the window is cut, and that alone moved the WER of one recording by 5 points
+10. **Compare speeds at the same temperature.** The same call took 40 ms on a cool iPhone 15 Plus and 60 ms on a hot one. An old version measured
+   hot against a new one measured cool looks like a big gain. Write down the time per call with every run.
+11. **Show first, check later.** At the end the newest words are one normal update; the checks follow in a second one.
+12. **Run every recording at several speeds.** The speed decides where the window is cut, and that alone moved the WER of one recording by 5 points
    and more.
 
 ## Who is who (`swift/Sources/MossKit/Voice.swift`)

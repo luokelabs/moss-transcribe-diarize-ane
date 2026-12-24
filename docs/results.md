@@ -63,15 +63,54 @@ The averages are close because the hot phone slows the GPU down: it then uses le
 - The slowest ANE update (15.2 s) was at the cut of a window: the draft no longer matched and nearly all of the window was written again, one token per
   call (394 calls). The long GPU updates at its cuts have the same cause. Changed since, see the next section.
 
+## Faster end, lines of several languages, first run on the 17 Pro Max (2026-12-25)
+
+What changed: at the end the newest words are written first, then the last lines are checked. A draft check after a miss is 8 tokens
+long instead of 64, tokens are picked faster, and a line heard alone gets its start time and speaker as given. Lines in different
+languages are never heard together any more, and lines about to become final are checked with a larger budget.
+
+Live, played in real time, plugged in, ANE, window 75 s:
+
+| | 8 languages, 83 s | Game show, 158 s | 611 s |
+|---|---|---|---|
+| **iPhone 17 Pro Max**, runs | 1 | 1 | 1 |
+| WER | 0.3% | 8.8% | 7.4% |
+| Update p50 / p90 | 0.8 / 1.7 s | 0.8 / 1.4 s | 1.0 / 1.9 s |
+| Slowest while recording | 2.4 s | 1.9 s | 4.5 s |
+| Last words / all checked, after the recording ended | 1.1 / 1.9 s | 0.6 / 1.7 s | 2.6 / 4.6 s |
+| **iPhone 15 Plus**, runs | 1 | 4 | 5 |
+| WER | 0.3% | 7.8 / 8.5 / 3.5 / 9.0% | 4.9 / 8.4 / 5.1 / 5.0 / 5.5% |
+| Slowest while recording | 3.2 s | 3.7 / 4.6 / 4.6 / 9.8 s | 6.2 / 7.5 / 8.7 / 6.1 / 8.8 s |
+
+The 15 Plus runs are in the order they were made, one after another, and the phone got hotter. The 611 s there, by the time of one decoder call:
+
+| iPhone 15 Plus, 611 s | Before, cooler | This version, cooler | Before, hot | This version, hot |
+|---|---|---|---|---|
+| Runs | 1 | 1 | 3 | 4 |
+| Decoder call | 48 ms | 40 ms | 57–60 ms | 51–55 ms |
+| Updates over 5 s while recording | 6 | 1 | 18–21 | 7 / 14 / 14 / 29 |
+| Slowest while recording | 5.9 s | 6.2 s | 7.8–8.9 s | 6.1–8.8 s |
+| Last words after the recording ended | 7.4 s | **1.6 s** | 6.3–16.7 s | **1.8–5.8 s** |
+| All checked | 7.4 s | 3.9 s | 6.3–16.7 s | 4.7–9.0 s |
+
+- **The wait at the end is clearly shorter. While recording there is no reliable gain on a hot 15 Plus**: it computes 94–97% of the time either way.
+- On the 17 Pro Max no update took over 5 s. In the 611 s one Italian sentence came out misspelled ("Iu lavo ro a Milano").
+- 14.5% WER in the game show part of that run, against 8.0% in another run whose words differ by about 7 of 440: the score also counts the order of lines spoken at the same time.
+- A development version once wrote six lines in Korean, French, Spanish and Japanese as one Japanese line. It joined lines of one speaker that
+  looked like spelled-out Japanese or Korean and heard them together. That is no longer done. The error did not come back, but it was
+  never reproduced on a Mac either.
+- **Not explained:** two of seven runs of this version on the 15 Plus stopped halfway, without a crash report; the log was lost. Five more runs were complete.
+- Stopping by hand was tested with a playing recording, not yet with the microphone.
+
 ## Wrong language (2026-12-24)
 
 With several languages in one recording MOSS sometimes went on in the wrong one, or translated. Heard alone, the same words come out in
 their own language. So every finished line is now heard once by itself, and its text is taken if the language is another one, or if the
 line was spelled letter by letter ("R i k o r d a t e") or had only dots (how: [engineering notes](engineering_notes.md#drafts)).
 
-**iPhone 15 Plus (A16), ANE**, this version, plugged in:
+**iPhone 15 Plus (A16), ANE**, the version of that day, plugged in and hot:
 
-| | Runs | WER | Update p50 / p90 | Slowest while recording | Last update after stopping |
+| | Runs | WER | Update p50 / p90 | Slowest while recording | Last update after the recording ended |
 |---|---|---|---|---|---|
 | 8 languages, 83 s | 1 | 0.3% | 1.1 / 2.7 s | 5.3 s | 2.9 s |
 | Game show, 158 s | 1 | 8.2% | 1.4 / 2.7 s | 3.8 s | 2.6 s |
@@ -84,7 +123,7 @@ line was spelled letter by letter ("R i k o r d a t e") or had only dots (how: [
 - The app shows 0.5–0.65 GB of memory, against 1.6–1.7 GB on the iPhone 17 Pro Max. The difference is about the size of the model weights,
   so iOS probably does not count them for the app on this phone; plan with 1.5 GB or more.
 
-**iPhone 17 Pro Max: this version has not been run there.** The one before it, without the rules for spelled-out lines and lines with
+**iPhone 17 Pro Max:** that version was not run there; for the next one see above. The one before it, without the rules for spelled-out lines and lines with
 only dots, had:
 
 | | Second fix (below) | With the language check, before the last rules |
@@ -104,7 +143,7 @@ Mac, the 611 s at 8 simulated speeds of the iPhone 17 Pro Max (0.9–1.35 times 
 | WER, mean / worst | 7.4 / 8.7% | **5.6 / 6.3%** |
 | Updates over 3 s / over 5 s while recording, all speeds | **28** / 2 | 56 / 2 |
 | Slowest update while recording | 6.2 s | **5.2 s** |
-| Slowest last update after stopping | **3.4 s** | 7.4 s |
+| Slowest last update after the recording ended | **3.4 s** | 7.4 s |
 
 - The check costs time: more updates over 3 s, and a longer wait at the end, when all lines not yet checked are heard.
 - At two of the 8 speeds one short goodbye was still lost or wrong.

@@ -59,7 +59,7 @@ In an app:
 let moss = try await MossTranscriber(directory: modelURL, ane: true)
 let u = try await moss.update(newSamples)          // 16 kHz mono, about once a second
 for s in u.segments { print(s.start, s.end, s.person ?? -1, s.text) }
-_ = try await moss.update([], final: true)         // at the end
+_ = try await moss.update([], final: true)         // at the end, after an update with the last samples: checks the last lines
 ```
 
 The first start after an install compiles for the ANE (one to two and a half minutes on the iPhone), later ones take a second.
@@ -100,9 +100,8 @@ More in [docs/engineering_notes.md](docs/engineering_notes.md).
 - At most 8 people. More words wrong than on the GPU, above all with many languages.
 - When people talk across each other from the start, a first turn can go to the wrong person.
 - In the battery test above, 5 of 428 updates took 5–15 s, mostly at window cuts. With the fixes since, the slowest took 3.5–4.7 s.
-- MOSS sometimes goes on in the wrong language, or translates. The app now checks every line for that; single words can still be wrong. The
-  newest rules were tested on an iPhone 15 Plus and a Mac, not yet on the iPhone 17 Pro Max: see [results](docs/results.md).
-- An iPhone 15 Plus is too slow for live captions: the text is up to 9 s behind, and the last update after stopping took 6–17 s at the end of 10 minutes.
+- MOSS sometimes goes on in the wrong language, or translates. The app now checks every line for that; single words can still be wrong: see [results](docs/results.md).
+- An iPhone 15 Plus is too slow for live captions: on a hot phone the text is up to 9 s behind. At the end the last words take 2–6 s, the checks a few more. Two test runs there stopped halfway for a reason not found.
 - iOS stops GPU work in the background; the ANE version should go on, but that is not tested.
 - Measured on synthetic recordings with one run each for most; not tested on long meetings.
 
