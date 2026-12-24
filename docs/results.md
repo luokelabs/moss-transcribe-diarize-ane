@@ -100,7 +100,7 @@ The 15 Plus runs are in the order they were made, one after another, and the pho
   looked like spelled-out Japanese or Korean and heard them together. That is no longer done. The error did not come back, but it was
   never reproduced on a Mac either.
 - **Not explained:** two of seven runs of this version on the 15 Plus stopped halfway, without a crash report; the log was lost. Five more runs were complete.
-- Stopping by hand was tested with a playing recording, not yet with the microphone.
+- Stopping by hand was tested with a playing recording and, briefly, with the microphone of an iPhone: the last sentence was written out.
 
 ## Wrong language (2026-12-24)
 
@@ -257,4 +257,4 @@ Encoder windows on the M6 ANE: 15 / 33 / 48 / 74–102 / 143 ms for 4 / 8 / 12 /
 
 ## Not measured
 
-Long meetings (over 11 minutes), running in the background, a real microphone on the iPhone.
+Long meetings (over 11 minutes), running in the background, scores with a real microphone on the iPhone (only tried briefly).
